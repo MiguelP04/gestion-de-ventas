@@ -58,8 +58,7 @@ No maneja inventario, stock ni fotos: solo ventas, abonos y saldos.
   - distintivo “Importado” para lo cargado desde papel.
 - Botones para **Abonar**, **Nueva venta**, **Recordar por WhatsApp** y llamar.
 - Anulación de una venta o un abono con confirmación; deja de contar para el saldo pero queda el registro.
-- Las clientas sin movimientos activos pueden eliminarse.
-- Si la clienta tiene ventas o abonos activos, se puede usar **Eliminar definitivamente** con confirmación: borra la clienta y todos sus movimientos.
+- Las clientas sin movimientos activos pueden eliminarse. Para eliminar una que tenga movimientos, primero hay que anular sus ventas y abonos.
 
 ### 2.5 Ventas
 

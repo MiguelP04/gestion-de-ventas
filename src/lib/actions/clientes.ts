@@ -91,17 +91,3 @@ export async function eliminarClienteAction(formData: FormData): Promise<void> {
   await prisma.cliente.delete({ where: { id } });
   redirect("/clientes?ok=eliminada");
 }
-
-export async function eliminarClienteDefinitivoAction(formData: FormData): Promise<void> {
-  await requireSession();
-
-  const id = String(formData.get("id") ?? "");
-  if (!id) redirect("/clientes");
-
-  const cliente = await prisma.cliente.findUnique({ where: { id }, select: { id: true } });
-  if (!cliente) redirect("/clientes");
-
-  // Las relaciones Venta y Abono tienen borrado en cascada.
-  await prisma.cliente.delete({ where: { id } });
-  redirect("/clientes?ok=eliminada");
-}

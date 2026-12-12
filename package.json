@@ -12,6 +12,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:demo": "tsx prisma/demo.ts",
     "db:limpiar-demo": "tsx prisma/limpiar-demo.ts",
+    "db:copiar-neon": "tsx scripts/copiar-a-neon.ts",
+    "db:migrar-neon": "bash scripts/migrar-neon.sh",
     "db:studio": "prisma studio",
     "db:local": "tsx scripts/local-db.ts",
     "icons": "node scripts/generate-icons.mjs"

@@ -25,17 +25,12 @@ export default async function InicioPage() {
 
   return (
     <main className="animate-in">
-      <header className="flex items-end justify-between px-5 pb-4 pt-5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            Gestión de Ventas
-          </p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight">Hoy</h1>
-          <p className="text-sm text-muted-foreground">{formatDateLong(hoy)}</p>
-        </div>
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-card text-primary shadow-sm">
-          <ReceiptText className="h-5 w-5" />
-        </div>
+      <header className="px-5 pb-4 pt-5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          Gestión de Ventas
+        </p>
+        <h1 className="mt-0.5 text-2xl font-bold tracking-tight">Hoy</h1>
+        <p className="text-sm text-muted-foreground">{formatDateLong(hoy)}</p>
       </header>
 
       <section className="px-5">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useEffect, useRef, useState, useActionState } from "react";
 import { Delete, LockKeyhole, Loader2 } from "lucide-react";
 import { loginAction, type LoginState } from "@/lib/actions/auth";
 import { buttonStyles } from "./ui/button";
@@ -11,31 +11,80 @@ const teclas = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "borrar"];
 export function LoginForm() {
   const [pin, setPin] = useState("");
   const [state, formAction, pending] = useActionState(loginAction, {} as LoginState);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Evita que un mismo toque cuente dos veces (pointerdown + click).
+  const ultimaEntrada = useRef(0);
 
-  const enfocar = () => {
-    inputRef.current?.focus();
+  const registrarEntrada = () => {
+    ultimaEntrada.current = Date.now();
+  };
+
+  const alHacerClick = (accion: () => void) => () => {
+    if (Date.now() - ultimaEntrada.current < 600) return;
+    accion();
   };
 
   const agregar = (digito: string) => {
     if (pending) return;
     setPin((actual) => (actual.length >= 4 ? actual : actual + digito));
-    enfocar();
   };
 
   const borrar = () => {
     if (pending) return;
     setPin((actual) => actual.slice(0, -1));
-    enfocar();
   };
 
-  const manejarCambio = (valor: string) => {
-    if (pending) return;
-    setPin(valor.replace(/\D/g, "").slice(0, 4));
+  // Si el PIN fue incorrecto, se limpia para poder reintentar de inmediato.
+  useEffect(() => {
+    if (state.error) setPin("");
+  }, [state]);
+
+  // Teclado físico (computadora): sin input enfocable no se abre teclado en el teléfono.
+  useEffect(() => {
+    const manejarTeclado = (event: KeyboardEvent) => {
+      if (pending || event.ctrlKey || event.metaKey || event.altKey) return;
+
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest("input, textarea, select")) return;
+
+      if (/^\d$/.test(event.key)) {
+        setPin((actual) => (actual.length >= 4 ? actual : actual + event.key));
+        return;
+      }
+
+      if (event.key === "Backspace") {
+        setPin((actual) => actual.slice(0, -1));
+        return;
+      }
+
+      if (event.key === "Enter") {
+        if (target?.closest("button")) return;
+        if (pin.length === 4) formRef.current?.requestSubmit();
+      }
+    };
+
+    window.addEventListener("keydown", manejarTeclado);
+    return () => window.removeEventListener("keydown", manejarTeclado);
+  }, [pending, pin.length]);
+
+  const alPresionar = (digito: string) => (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    registrarEntrada();
+    agregar(digito);
+  };
+
+  const alTeclearBoton = (digito: string) => (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      registrarEntrada();
+      agregar(digito);
+    }
   };
 
   return (
-    <form action={formAction} className="w-full max-w-sm">
+    <form ref={formRef} action={formAction} autoComplete="off" className="w-full max-w-sm">
+      <input type="hidden" name="pin" value={pin} />
+
       <div className="mb-8 flex flex-col items-center text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
           <LockKeyhole className="h-7 w-7" />
@@ -44,39 +93,19 @@ export function LoginForm() {
         <p className="mt-1 text-sm text-muted-foreground">Ingresa tu PIN para continuar</p>
       </div>
 
-      <div className="relative mb-6">
-        <input
-          ref={inputRef}
-          type="text"
-          name="pin"
-          value={pin}
-          onChange={(event) => manejarCambio(event.target.value)}
-          inputMode="numeric"
-          pattern="[0-9]*"
-          maxLength={4}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          enterKeyHint="go"
-          aria-label="PIN de 4 dígitos"
-          disabled={pending}
-          className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl bg-transparent text-transparent caret-transparent opacity-0 outline-none"
-        />
-        <div aria-hidden="true" className="flex justify-center gap-3">
-          {[0, 1, 2, 3].map((index) => (
-            <div
-              key={index}
-              className={cn(
-                "flex h-14 w-12 items-center justify-center rounded-2xl border bg-card text-2xl font-bold text-foreground shadow-sm transition",
-                pin.length > index ? "border-primary bg-primary-soft/50" : "border-border",
-                state.error && "border-danger/40",
-              )}
-            >
-              {pin.length > index ? "•" : ""}
-            </div>
-          ))}
-        </div>
+      <div className="mb-6 flex justify-center gap-3" aria-label="PIN ingresado" role="status">
+        {[0, 1, 2, 3].map((index) => (
+          <div
+            key={index}
+            className={cn(
+              "flex h-14 w-12 items-center justify-center rounded-2xl border bg-card text-2xl font-bold text-foreground shadow-sm transition",
+              pin.length > index ? "border-primary bg-primary-soft/50" : "border-border",
+              state.error && "border-danger/40",
+            )}
+          >
+            {pin.length > index ? "•" : ""}
+          </div>
+        ))}
       </div>
 
       {state.error ? (
@@ -96,9 +125,20 @@ export function LoginForm() {
               <button
                 key="borrar"
                 type="button"
-                onClick={borrar}
+                onPointerDown={() => {
+                  registrarEntrada();
+                  borrar();
+                }}
+                onClick={alHacerClick(borrar)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    registrarEntrada();
+                    borrar();
+                  }
+                }}
                 disabled={pending || pin.length === 0}
-                className="flex h-14 items-center justify-center rounded-2xl text-muted-foreground transition hover:bg-muted active:bg-stone-200 disabled:opacity-30"
+                className="flex h-14 touch-manipulation select-none items-center justify-center rounded-2xl text-muted-foreground transition hover:bg-muted active:bg-stone-200 disabled:opacity-30"
                 aria-label="Borrar último dígito"
               >
                 <Delete className="h-5 w-5" />
@@ -110,9 +150,11 @@ export function LoginForm() {
             <button
               key={tecla}
               type="button"
-              onClick={() => agregar(tecla)}
+              onPointerDown={alPresionar(tecla)}
+              onClick={alHacerClick(() => agregar(tecla))}
+              onKeyDown={alTeclearBoton(tecla)}
               disabled={pending || pin.length >= 4}
-              className="flex h-14 items-center justify-center rounded-2xl border border-border bg-card text-xl font-semibold shadow-sm transition hover:bg-muted active:scale-[0.98] active:bg-stone-200 disabled:opacity-40"
+              className="flex h-14 touch-manipulation select-none items-center justify-center rounded-2xl border border-border bg-card text-xl font-semibold shadow-sm transition hover:bg-muted active:scale-[0.98] active:bg-stone-200 disabled:opacity-40"
             >
               {tecla}
             </button>

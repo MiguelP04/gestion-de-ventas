@@ -21,7 +21,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { anularAbonoAction, anularVentaAction } from "@/lib/actions/movimientos";
-import { eliminarClienteAction } from "@/lib/actions/clientes";
+import { eliminarClienteAction, eliminarClienteDefinitivoAction } from "@/lib/actions/clientes";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +54,12 @@ export default async function ClienteDetallePage({
   const mensajeWhatsApp = `Hola ${cliente.nombre}, te recuerdo tu saldo pendiente de ${formatMoney(Math.abs(saldo))}. ¡Gracias!`;
   const wa = whatsappLink(cliente.telefono, mensajeWhatsApp);
   const tel = telefonoParaLlamar(cliente.telefono);
+  const ventasActivas = cliente.movimientos.filter((m) => m.tipo === "venta").length;
+  const abonosActivos = cliente.movimientos.filter((m) => m.tipo === "abono").length;
+  const resumenMovimientos = [
+    `${ventasActivas} ${ventasActivas === 1 ? "venta" : "ventas"}`,
+    `${abonosActivos} ${abonosActivos === 1 ? "abono" : "abonos"}`,
+  ].join(" y ");
 
   return (
     <main className="animate-in">
@@ -260,8 +266,8 @@ export default async function ClienteDetallePage({
         )}
       </section>
 
-      {cliente.movimientos.length === 0 ? (
-        <section className="mt-5 px-5">
+      <section className="mt-5 px-5">
+        {cliente.movimientos.length === 0 ? (
           <form action={eliminarClienteAction}>
             <input type="hidden" name="id" value={cliente.id} />
             <ConfirmButton
@@ -274,8 +280,28 @@ export default async function ClienteDetallePage({
               Eliminar clienta
             </ConfirmButton>
           </form>
-        </section>
-      ) : null}
+        ) : (
+          <Card className="border-danger/30 bg-danger-soft/30 p-4">
+            <p className="text-sm font-semibold text-danger">Eliminar definitivamente</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Se borrará la clienta junto con {resumenMovimientos}. Esta acción no se puede
+              deshacer.
+            </p>
+            <form action={eliminarClienteDefinitivoAction} className="mt-3">
+              <input type="hidden" name="id" value={cliente.id} />
+              <ConfirmButton
+                message={`¿Eliminar definitivamente a ${cliente.nombre} junto con ${resumenMovimientos}? Esta acción no se puede deshacer.`}
+                variant="danger"
+                size="md"
+                className="w-full"
+              >
+                <Trash2 className="h-4 w-4" />
+                Eliminar definitivamente
+              </ConfirmButton>
+            </form>
+          </Card>
+        )}
+      </section>
     </main>
   );
 }

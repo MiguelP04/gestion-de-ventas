@@ -47,7 +47,7 @@ No maneja inventario, stock ni fotos: solo ventas, abonos y saldos.
 - Cada fila muestra el saldo actual y su estado: **Debe**, **Al día** o **A favor**.
 - Botón rápido para abonar directamente desde la lista.
 - Crear y editar clienta con nombre, teléfono y notas.
-- Eliminar clienta solo si no tiene ventas ni abonos registrados.
+- Eliminar clienta cuando no tiene movimientos activos (los anulados se borran junto con ella).
 
 ### 2.4 Detalle de clienta
 
@@ -58,7 +58,8 @@ No maneja inventario, stock ni fotos: solo ventas, abonos y saldos.
   - distintivo “Importado” para lo cargado desde papel.
 - Botones para **Abonar**, **Nueva venta**, **Recordar por WhatsApp** y llamar.
 - Anulación de una venta o un abono con confirmación; deja de contar para el saldo pero queda el registro.
-- Las clientas sin movimientos pueden eliminarse.
+- Las clientas sin movimientos activos pueden eliminarse.
+- Si la clienta tiene ventas o abonos activos, se puede usar **Eliminar definitivamente** con confirmación: borra la clienta y todos sus movimientos.
 
 ### 2.5 Ventas
 

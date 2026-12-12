@@ -75,17 +75,33 @@ export async function eliminarClienteAction(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
   if (!id) redirect("/clientes");
 
-  const movimientos = await prisma.cliente.findUnique({
-    where: { id },
-    select: { _count: { select: { ventas: true, abonos: true } } },
-  });
+  // Solo cuentan los movimientos activos: los anulados se eliminan en cascada.
+  const [cliente, ventasActivas, abonosActivos] = await Promise.all([
+    prisma.cliente.findUnique({ where: { id }, select: { id: true } }),
+    prisma.venta.count({ where: { clienteId: id, anuladaEn: null } }),
+    prisma.abono.count({ where: { clienteId: id, anuladoEn: null } }),
+  ]);
 
-  if (!movimientos) redirect("/clientes");
+  if (!cliente) redirect("/clientes");
 
-  if (movimientos._count.ventas > 0 || movimientos._count.abonos > 0) {
+  if (ventasActivas > 0 || abonosActivos > 0) {
     redirect(`/clientes/${id}?error=con-movimientos`);
   }
 
+  await prisma.cliente.delete({ where: { id } });
+  redirect("/clientes?ok=eliminada");
+}
+
+export async function eliminarClienteDefinitivoAction(formData: FormData): Promise<void> {
+  await requireSession();
+
+  const id = String(formData.get("id") ?? "");
+  if (!id) redirect("/clientes");
+
+  const cliente = await prisma.cliente.findUnique({ where: { id }, select: { id: true } });
+  if (!cliente) redirect("/clientes");
+
+  // Las relaciones Venta y Abono tienen borrado en cascada.
   await prisma.cliente.delete({ where: { id } });
   redirect("/clientes?ok=eliminada");
 }

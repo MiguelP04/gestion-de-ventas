@@ -1,0 +1,7 @@
+﻿cliente,telefono,tipo,concepto,monto,fecha,nota
+María Pérez,04141234567,articulo,Blusa azul,300,,
+María Pérez,04141234567,articulo,Pantalón negro,200,,
+María Pérez,04141234567,abono,,100,01/11/2026,Efectivo
+María Pérez,04141234567,abono,,50,01/12/2026,Transferencia
+Carmen López,04169876543,articulo,Vestido floral,450,,
+Carmen López,04169876543,abono,,150,02/12/2026,Efectivo

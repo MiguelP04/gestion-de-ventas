@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Cliente {
+  id               String      @id @default(cuid())
+  nombre           String
+  nombreBusqueda   String
+  telefono         String?
+  telefonoBusqueda String?
+  notas            String?
+  importacionId    String?
+  importacion      Importacion? @relation(fields: [importacionId], references: [id], onDelete: SetNull)
+  ventas           Venta[]
+  abonos           Abono[]
+  creadoEn         DateTime    @default(now())
+  actualizadoEn    DateTime    @updatedAt
+
+  @@index([nombreBusqueda])
+  @@index([telefonoBusqueda])
+}
+
+model Venta {
+  id            String       @id @default(cuid())
+  clienteId     String
+  cliente       Cliente      @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  fecha         DateTime     @db.Date
+  descripcion   String
+  montoCentavos Int
+  importacionId String?
+  importacion   Importacion? @relation(fields: [importacionId], references: [id], onDelete: SetNull)
+  anuladaEn     DateTime?
+  creadoEn      DateTime     @default(now())
+  actualizadoEn DateTime     @updatedAt
+
+  @@index([clienteId, fecha])
+  @@index([anuladaEn])
+  @@index([importacionId])
+}
+
+model Abono {
+  id            String       @id @default(cuid())
+  clienteId     String
+  cliente       Cliente      @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  fecha         DateTime     @db.Date
+  montoCentavos Int
+  metodo        String?
+  nota          String?
+  importacionId String?
+  importacion   Importacion? @relation(fields: [importacionId], references: [id], onDelete: SetNull)
+  anuladoEn     DateTime?
+  creadoEn      DateTime     @default(now())
+  actualizadoEn DateTime     @updatedAt
+
+  @@index([clienteId, fecha])
+  @@index([anuladoEn])
+  @@index([importacionId])
+}
+
+model Importacion {
+  id                   String    @id @default(cuid())
+  archivo              String
+  fechaCorte           DateTime  @db.Date
+  totalClientes        Int       @default(0)
+  totalVentas          Int       @default(0)
+  totalAbonos          Int       @default(0)
+  totalVentasCentavos  Int       @default(0)
+  totalAbonosCentavos  Int       @default(0)
+  clientes             Cliente[]
+  ventas               Venta[]
+  abonos               Abono[]
+  creadoEn             DateTime  @default(now())
+  anuladaEn            DateTime?
+}
+
+model Configuracion {
+  id             String   @id @default("singleton")
+  pinHash        String
+  sessionVersion Int      @default(1)
+  actualizadoEn  DateTime @updatedAt
+}
+
+model IntentoLogin {
+  id       String   @id @default(cuid())
+  ipHash   String
+  exitoso  Boolean  @default(false)
+  creadoEn DateTime @default(now())
+
+  @@index([ipHash, creadoEn])
+}

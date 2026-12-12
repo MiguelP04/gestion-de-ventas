@@ -22,6 +22,9 @@ if (!targetUrl) {
   process.exit(1);
 }
 
+// En redes sin IPv6, evita que el motor de Prisma intente resolver solo AAAA.
+process.env.RES_OPTIONS ??= "no-aaaa";
+
 const source = new PrismaClient({ datasourceUrl: sourceUrl });
 const target = new PrismaClient({ datasourceUrl: targetUrl });
 

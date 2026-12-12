@@ -18,4 +18,7 @@ if [ -z "${NEON_DATABASE_URL:-}" ] || [ -z "${NEON_DIRECT_URL:-}" ]; then
   exit 1
 fi
 
+# En redes sin IPv6, evita que el motor de Prisma intente resolver solo AAAA.
+export RES_OPTIONS="${RES_OPTIONS:-no-aaaa}"
+
 DATABASE_URL="$NEON_DATABASE_URL" DIRECT_URL="$NEON_DIRECT_URL" npx prisma migrate deploy

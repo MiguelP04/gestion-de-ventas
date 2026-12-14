@@ -13,9 +13,10 @@ Sustituye el cuaderno de papel por una app instalable en el teléfono. Permite:
 - Anotar abonos parciales o totales, con fecha, método de pago y nota.
 - Recordar la deuda por WhatsApp con un enlace preescrito.
 - Consultar reportes mensuales y exportar todo a Excel.
+- Anotar **encargos** que las clientas piden, aunque todavía no los compren.
 - Importar las deudas que ya existen en papel mediante un archivo CSV, con vista previa y opción de deshacer.
 
-No maneja inventario, stock ni fotos: solo ventas, abonos y saldos.
+No maneja inventario, stock ni fotos: solo ventas, abonos, saldos y encargos.
 
 ---
 
@@ -39,6 +40,7 @@ No maneja inventario, stock ni fotos: solo ventas, abonos y saldos.
 - Totales del mes: abonos cobrados y ventas registradas, con su cantidad.
 - Lista de clientas con saldo, ordenada de mayor a menor deuda.
 - Accesos directos a “Nueva venta”, “Abonar” y al historial de cada clienta.
+- Tarjeta con la cantidad de **encargos pendientes** cuando hay alguno.
 
 ### 2.3 Clientes
 
@@ -76,7 +78,18 @@ No maneja inventario, stock ni fotos: solo ventas, abonos y saldos.
 - Fecha, método de pago (Efectivo, Pago móvil, Transferencia, Zelle, Otro) y nota opcional.
 - Vista previa del nuevo saldo antes de guardar.
 
-### 2.7 Reportes
+### 2.7 Encargos
+
+- Sección independiente de las ventas: un encargo **no genera deuda** ni afecta saldos.
+- Cada encargo se asocia a una clienta registrada.
+- Datos: descripción del artículo, cantidad, nota opcional y fecha.
+- Estados: **Pendiente → Comprado → Entregado**, o **Cancelado** (se puede reactivar).
+- Lista con filtros por estado y búsqueda por clienta, artículo o nota.
+- **Registrar venta** desde un encargo: abre el formulario de venta con la clienta y la descripción precargadas; al guardar, el encargo pasa a *Entregado* y queda vinculado a la venta.
+- Un encargo vinculado a una venta no se puede cancelar ni reabrir.
+- Eliminación con confirmación; si ya tiene venta, la venta se conserva.
+
+### 2.8 Reportes
 
 - Navegación por mes (anterior / siguiente / selector).
 - Resumen del mes: vendido, cobrado, por cobrar y número de deudoras.
@@ -84,7 +97,7 @@ No maneja inventario, stock ni fotos: solo ventas, abonos y saldos.
 - Sección aparte para **saldos importados del papel**, que no cuentan como ventas ni cobros nuevos del mes.
 - Exportación a Excel del mes o de todo el historial.
 
-### 2.8 Importación desde papel (CSV)
+### 2.9 Importación desde papel (CSV)
 
 - Formato de columnas: `cliente, telefono, tipo, concepto, monto, fecha, nota`.
 - `tipo` acepta `articulo` (suma deuda) o `abono` (resta deuda). Cada artículo genera una venta independiente y cada abono un pago con su fecha.
@@ -97,7 +110,7 @@ No maneja inventario, stock ni fotos: solo ventas, abonos y saldos.
 - Plantilla de ejemplo descargable en `/plantilla-importacion.csv`.
 - Los movimientos importados no cuentan como ventas/cobros del mes en curso; se muestran como deuda inicial.
 
-### 2.9 Exportación a Excel
+### 2.10 Exportación a Excel
 
 Genera un archivo `.xlsx` con cuatro hojas:
 
@@ -108,7 +121,7 @@ Genera un archivo `.xlsx` con cuatro hojas:
 
 Los movimientos anulados aparecen marcados como “Anulada/Anulado”, pero no suman en los totales.
 
-### 2.10 Ajustes
+### 2.11 Ajustes
 
 - Cambio de PIN con validación del PIN actual y confirmación.
 - Acceso a importación y respaldo completo en Excel.
@@ -116,7 +129,7 @@ Los movimientos anulados aparecen marcados como “Anulada/Anulado”, pero no s
 - Instrucciones para instalar la app en el teléfono.
 - Cierre de sesión.
 
-### 2.11 PWA instalable
+### 2.12 PWA instalable
 
 - Manifiesto web con nombre “Gestión de Ventas” y nombre corto “Ventas”.
 - Iconos para Android, iOS y modo maskable.
@@ -134,6 +147,7 @@ Los movimientos anulados aparecen marcados como “Anulada/Anulado”, pero no s
 - Los montos se guardan en **centavos enteros** para evitar errores de redondeo y se muestran como `$1.234,56` (formato `es-VE`).
 - Las fechas se guardan solo como día (`date`), sin hora, y se interpretan en la zona horaria **America/Caracas** para calcular “hoy”.
 - Los movimientos anulados y las importaciones deshechas se conservan como historial, pero no afectan los saldos.
+- Un **encargo** no es una venta: no suma deuda, no aparece en reportes de ventas y no se le pueden aplicar abonos. Solo se convierte en deuda cuando se registra la venta desde el encargo.
 
 ---
 

@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Plus,
   ReceiptText,
+  ShoppingBag,
   Users,
   Wallet,
 } from "lucide-react";
@@ -104,6 +105,29 @@ export default async function InicioPage() {
           Abonar
         </Link>
       </section>
+
+      {data.encargosPendientes > 0 ? (
+        <section className="mt-3 px-5">
+          <Link
+            href="/encargos"
+            className="flex items-center gap-3 rounded-3xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors hover:bg-muted/60"
+          >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-warning-soft text-warning">
+              <ShoppingBag className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">
+                {data.encargosPendientes}{" "}
+                {data.encargosPendientes === 1 ? "encargo pendiente" : "encargos pendientes"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Revisa lo que pidieron las clientas
+              </p>
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </Link>
+        </section>
+      ) : null}
 
       <section className="mt-6 px-5">
         <div className="mb-2 flex items-center justify-between">

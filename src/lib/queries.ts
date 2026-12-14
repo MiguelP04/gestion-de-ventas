@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Abono, Cliente, Venta } from "@prisma/client";
+import { EstadoEncargo, Prisma } from "@prisma/client";
 import { prisma } from "./db";
 import { addDays, currentMonthKey, monthRange, todayDateOnly } from "./dates";
 import { normalizeText, onlyDigits } from "./utils";
@@ -26,6 +27,20 @@ export type Movimiento = {
 
 export type ClienteDetalle = ClienteConSaldo & {
   movimientos: Movimiento[];
+};
+
+export type EncargoConCliente = {
+  id: string;
+  clienteId: string;
+  descripcion: string;
+  cantidad: number;
+  nota: string | null;
+  fecha: Date;
+  estado: EstadoEncargo;
+  ventaId: string | null;
+  creadoEn: Date;
+  actualizadoEn: Date;
+  cliente: Pick<Cliente, "id" | "nombre" | "telefono">;
 };
 
 export async function getClientesConSaldo(): Promise<ClienteConSaldo[]> {
@@ -148,6 +163,70 @@ export async function getClienteDetalle(id: string): Promise<ClienteDetalle | nu
   };
 }
 
+const ESTADOS_ENCARGO: EstadoEncargo[] = [
+  EstadoEncargo.PENDIENTE,
+  EstadoEncargo.COMPRADO,
+  EstadoEncargo.ENTREGADO,
+  EstadoEncargo.CANCELADO,
+];
+
+export function esEstadoEncargo(value: string): value is EstadoEncargo {
+  return (ESTADOS_ENCARGO as string[]).includes(value);
+}
+
+export async function getEncargos(opciones: {
+  estado?: EstadoEncargo | "TODOS";
+  q?: string;
+} = {}): Promise<EncargoConCliente[]> {
+  const where: Prisma.EncargoWhereInput = {};
+
+  if (opciones.estado && opciones.estado !== "TODOS") {
+    where.estado = opciones.estado;
+  }
+
+  const q = opciones.q?.trim();
+  if (q) {
+    where.OR = [
+      { descripcion: { contains: q, mode: "insensitive" } },
+      { nota: { contains: q, mode: "insensitive" } },
+      { cliente: { nombre: { contains: q, mode: "insensitive" } } },
+    ];
+  }
+
+  return prisma.encargo.findMany({
+    where,
+    include: { cliente: { select: { id: true, nombre: true, telefono: true } } },
+    orderBy: [{ fecha: "desc" }, { creadoEn: "desc" }],
+  });
+}
+
+export async function getEncargoDetalle(id: string): Promise<EncargoConCliente | null> {
+  return prisma.encargo.findUnique({
+    where: { id },
+    include: { cliente: { select: { id: true, nombre: true, telefono: true } } },
+  });
+}
+
+export async function getEncargosPorEstado(): Promise<Record<EstadoEncargo, number>> {
+  const filas = await prisma.encargo.groupBy({
+    by: ["estado"],
+    _count: { _all: true },
+  });
+
+  const conteos: Record<EstadoEncargo, number> = {
+    PENDIENTE: 0,
+    COMPRADO: 0,
+    ENTREGADO: 0,
+    CANCELADO: 0,
+  };
+
+  for (const fila of filas) {
+    conteos[fila.estado] = fila._count._all;
+  }
+
+  return conteos;
+}
+
 export async function getClienteSaldoCentavos(
   clienteId: string,
 ): Promise<{ saldoCentavos: number; nombre: string } | null> {
@@ -180,7 +259,7 @@ export async function getDashboardData() {
   const hoy = todayDateOnly();
   const manana = addDays(hoy, 1);
 
-  const [clientes, ventasMes, abonosMes, ventasHoy, abonosHoy] = await Promise.all([
+  const [clientes, ventasMes, abonosMes, ventasHoy, abonosHoy, encargosPendientes] = await Promise.all([
     getClientesConSaldo(),
     prisma.venta.aggregate({
       where: {
@@ -216,6 +295,9 @@ export async function getDashboardData() {
       },
       _sum: { montoCentavos: true },
     }),
+    prisma.encargo.count({
+      where: { estado: { in: [EstadoEncargo.PENDIENTE, EstadoEncargo.COMPRADO] } },
+    }),
   ]);
 
   const conDeuda = clientes.filter((cliente) => cliente.saldoCentavos > 0);
@@ -231,6 +313,7 @@ export async function getDashboardData() {
     abonosMesCantidad: abonosMes._count,
     ventasHoyCentavos: ventasHoy._sum.montoCentavos ?? 0,
     abonosHoyCentavos: abonosHoy._sum.montoCentavos ?? 0,
+    encargosPendientes,
     mes,
   };
 }

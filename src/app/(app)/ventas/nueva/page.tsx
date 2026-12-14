@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function NuevaVentaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cliente?: string }>;
+  searchParams: Promise<{ cliente?: string; descripcion?: string; encargo?: string }>;
 }) {
   const params = await searchParams;
   const clientes = await getClientesConSaldo();
@@ -30,6 +30,8 @@ export default async function NuevaVentaPage({
             saldoCentavos: cliente.saldoCentavos,
           }))}
           defaultClienteId={params.cliente}
+          defaultDescripcion={params.descripcion}
+          encargoId={params.encargo}
           hoy={hoy}
         />
       </div>

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { EstadoEncargo } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/auth";
 import { parseDateInput, todayDateOnly } from "@/lib/dates";
@@ -31,6 +32,7 @@ export async function crearVentaAction(
   const fechaRaw = String(formData.get("fecha") ?? "").trim();
   const abonoRaw = String(formData.get("abonoInicial") ?? "").trim();
   const metodo = parseMetodo(formData.get("metodo"));
+  const encargoId = String(formData.get("encargoId") ?? "").trim();
 
   if (!descripcion) return { error: "Escribe qué se llevó la clienta." };
   if (descripcion.length > 300) return { error: "La descripción es demasiado larga." };
@@ -70,6 +72,25 @@ export async function crearVentaAction(
     return { error: "Selecciona una clienta o escribe el nombre de una nueva." };
   }
 
+  let encargo: { id: string } | null = null;
+
+  if (encargoId) {
+    const encontrado = await prisma.encargo.findUnique({
+      where: { id: encargoId },
+      select: { id: true, clienteId: true, ventaId: true },
+    });
+
+    if (!encontrado) return { error: "El encargo no existe." };
+    if (encontrado.clienteId !== cliente.id) {
+      return { error: "El encargo pertenece a otra clienta." };
+    }
+    if (encontrado.ventaId) {
+      return { error: "Este encargo ya tiene una venta registrada." };
+    }
+
+    encargo = encontrado;
+  }
+
   await prisma.$transaction(async (tx) => {
     const venta = await tx.venta.create({
       data: {
@@ -93,8 +114,19 @@ export async function crearVentaAction(
       });
     }
 
+    if (encargo) {
+      await tx.encargo.update({
+        where: { id: encargo.id },
+        data: { estado: EstadoEncargo.ENTREGADO, ventaId: venta.id },
+      });
+    }
+
     return venta;
   });
+
+  if (encargo) {
+    redirect(`/encargos/${encargo.id}?ok=venta`);
+  }
 
   redirect(`/clientes/${cliente.id}?ok=venta`);
 }

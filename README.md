@@ -9,6 +9,7 @@ App web móvil para llevar las ventas a crédito (“fiados”): artículos vend
 - Saldo pendiente en tiempo real, con estados “Debe”, “Al día” y “A favor”.
 - Recordatorio de deuda por WhatsApp.
 - Reportes mensuales y exportación a Excel.
+- Encargos de clientas pendientes de comprar o entregar, con conversión a venta.
 - Importación de deudas existentes desde CSV, con vista previa y opción de deshacer.
 
 La documentación completa de funcionalidades y tecnologías está en [`docs/FUNCIONALIDADES.md`](docs/FUNCIONALIDADES.md).

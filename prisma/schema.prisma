@@ -19,6 +19,7 @@ model Cliente {
   importacion      Importacion? @relation(fields: [importacionId], references: [id], onDelete: SetNull)
   ventas           Venta[]
   abonos           Abono[]
+  encargos         Encargo[]
   creadoEn         DateTime    @default(now())
   actualizadoEn    DateTime    @updatedAt
 
@@ -36,12 +37,38 @@ model Venta {
   importacionId String?
   importacion   Importacion? @relation(fields: [importacionId], references: [id], onDelete: SetNull)
   anuladaEn     DateTime?
+  encargo       Encargo?
   creadoEn      DateTime     @default(now())
   actualizadoEn DateTime     @updatedAt
 
   @@index([clienteId, fecha])
   @@index([anuladaEn])
   @@index([importacionId])
+}
+
+model Encargo {
+  id            String        @id @default(cuid())
+  clienteId     String
+  cliente       Cliente       @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  descripcion   String
+  cantidad      Int           @default(1)
+  nota          String?
+  fecha         DateTime      @db.Date
+  estado        EstadoEncargo @default(PENDIENTE)
+  ventaId       String?       @unique
+  venta         Venta?        @relation(fields: [ventaId], references: [id], onDelete: SetNull)
+  creadoEn      DateTime      @default(now())
+  actualizadoEn DateTime      @updatedAt
+
+  @@index([clienteId, fecha])
+  @@index([estado])
+}
+
+enum EstadoEncargo {
+  PENDIENTE
+  COMPRADO
+  ENTREGADO
+  CANCELADO
 }
 
 model Abono {

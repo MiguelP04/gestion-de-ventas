@@ -14,10 +14,14 @@ import { SubmitButton } from "./ui/submit-button";
 export function VentaForm({
   clientes,
   defaultClienteId,
+  defaultDescripcion,
+  encargoId,
   hoy,
 }: {
   clientes: ClienteOpcion[];
   defaultClienteId?: string;
+  defaultDescripcion?: string;
+  encargoId?: string;
   hoy: string;
 }) {
   const [state, formAction] = useActionState(crearVentaAction, {} as MovimientoFormState);
@@ -31,6 +35,7 @@ export function VentaForm({
 
   return (
     <form action={formAction} className="space-y-4">
+      {encargoId ? <input type="hidden" name="encargoId" value={encargoId} /> : null}
       {state.error ? (
         <div className="rounded-2xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
           {state.error}
@@ -50,6 +55,7 @@ export function VentaForm({
             name="descripcion"
             placeholder="Ej: Blusa azul talla M, pantalón negro..."
             rows={2}
+            defaultValue={defaultDescripcion}
             required
           />
         </div>

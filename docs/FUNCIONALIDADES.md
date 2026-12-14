@@ -193,12 +193,12 @@ prisma/
   demo.ts                Datos de prueba
 src/
   app/
-    (app)/               Páginas protegidas: inicio, clientes, ventas, abonos, reportes, importar, ajustes
+    (app)/               Páginas protegidas: inicio, clientes, encargos, ventas, abonos, reportes, importar, ajustes
     api/export/          Generación del Excel
     login/               Pantalla de PIN
   components/            Componentes de interfaz reutilizables
   lib/
-    actions/             Server Actions (auth, clientes, movimientos, importación)
+    actions/             Server Actions (auth, clientes, movimientos, encargos, importación)
     import/              Lectura CSV y agrupación/validación
     auth.ts              Sesión y PIN
     queries.ts           Consultas de saldos y reportes
@@ -218,6 +218,7 @@ docs/
 - **Cliente**: nombre, teléfono, notas, búsqueda normalizada, lote de importación.
 - **Venta**: clienta, fecha, descripción, monto en centavos, lote de importación, fecha de anulación.
 - **Abono**: clienta, fecha, monto, método, nota, lote de importación, fecha de anulación.
+- **Encargo**: clienta, descripción, cantidad, nota, fecha, estado y venta vinculada (opcional).
 - **Importación**: archivo, fecha de corte, totales, fecha de creación y de anulación.
 - **Configuración**: hash del PIN y versión de sesión.
 - **IntentoLogin**: registro de intentos fallidos por IP para el límite de intentos.
@@ -248,7 +249,26 @@ Para probar con datos de ejemplo: `npm run db:demo`.
 
 ---
 
-## 8. Despliegue en producción
+## 8. Versionado
+
+La versión vive en un único lugar: `package.json`. `src/lib/version.ts` la expone como `APP_VERSION` y Ajustes la muestra.
+
+Se usa versionado semántico `MAYOR.MENOR.PARCHE`:
+
+- **PARCHE** (`1.1.0 → 1.1.1`): correcciones de errores y ajustes pequeños.
+- **MENOR** (`1.1.0 → 1.2.0`): funciones nuevas compatibles (por ejemplo, inventario).
+- **MAYOR** (`1.x → 2.0.0`): rediseños grandes o cambios incompatibles.
+
+Reglas:
+
+- No hace falta subir versión en cada commit, sino en cada entrega que llega a producción.
+- Se actualiza con `npm version <versión> --no-git-tag-version`, lo que mantiene sincronizados `package.json` y `package-lock.json`.
+- Se anota el cambio en `CHANGELOG.md`.
+- Subir la versión **no** controla el despliegue ni la caché; Vercel despliega con cada push y el service worker no guarda caché. La versión es una etiqueta para saber qué está corriendo.
+
+---
+
+## 9. Despliegue en producción
 
 1. Crear una base de datos en **Neon** y copiar sus cadenas de conexión.
 2. Importar el repositorio en **Vercel**.
@@ -259,7 +279,7 @@ Para probar con datos de ejemplo: `npm run db:demo`.
 
 ---
 
-## 9. Limitaciones y siguientes pasos
+## 10. Limitaciones y siguientes pasos
 
 - Sin modo offline: requiere conexión a internet.
 - Moneda fija en USD; no hay conversión ni multi-moneda.

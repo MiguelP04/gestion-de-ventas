@@ -42,6 +42,12 @@ Datos de ejemplo: `npm run db:demo`.
 | `npm run db:seed`   | Crear el PIN inicial                         |
 | `npm run db:demo`   | Cargar clientas y movimientos de ejemplo     |
 | `npm run icons`     | Generar los iconos de la PWA                 |
+| `npm run db:migrar-neon` | Aplicar migraciones en Neon             |
+| `npm run db:copiar-neon` | Copiar los datos locales a Neon         |
+
+## Versionado
+
+La versión vive en `package.json`, se muestra en Ajustes y sigue versionado semántico: parche para correcciones, menor para funciones nuevas y mayor para cambios grandes. El historial está en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Despliegue
 

@@ -8,7 +8,8 @@ import {
   Upload,
 } from "lucide-react";
 import { logoutAction } from "@/lib/actions/auth";
-import { APP_NAME, APP_VERSION, CURRENCY, LOCALE, TIME_ZONE } from "@/lib/constants";
+import { APP_NAME, CURRENCY, LOCALE, TIME_ZONE } from "@/lib/constants";
+import { APP_VERSION } from "@/lib/version";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { CambiarPinForm } from "@/components/cambiar-pin-form";
